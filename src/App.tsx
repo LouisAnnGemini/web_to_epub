@@ -35,7 +35,14 @@ export default function App() {
         body: JSON.stringify({ url }),
       });
 
-      const data = await response.json();
+      const text = await response.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        throw new Error(`Server Error (${response.status}): ${text.substring(0, 100)}...`);
+      }
+
       if (!response.ok) throw new Error(data.error || "Failed to scan URL");
 
       setLinks(data.links.map((l: any) => ({ ...l, selected: true, status: "idle" })));
@@ -146,7 +153,14 @@ export default function App() {
         throw new Error(errorMsg);
       }
 
-      const { jobId } = await response.json();
+      const text = await response.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        throw new Error(`Server Error (${response.status}): ${text.substring(0, 100)}...`);
+      }
+      const { jobId } = data;
 
       let consecutiveErrors = 0;
       // Poll for progress
@@ -159,7 +173,15 @@ export default function App() {
             }
             throw new Error(`Failed to fetch progress (${res.status})`);
           }
-          const data = await res.json();
+          
+          const text = await res.text();
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch (e) {
+            throw new Error(`Invalid response from server: ${text.substring(0, 100)}...`);
+          }
+          
           consecutiveErrors = 0; // reset on success
 
           setEpubJob({ progress: data.progress, message: data.message, status: data.status });
