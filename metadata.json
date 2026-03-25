@@ -1,0 +1,5 @@
+{
+  "name": "Web to PDF Batch Downloader",
+  "description": "A tool to extract links from a directory page and convert the linked content into downloadable PDF files.",
+  "requestFramePermissions": []
+}
